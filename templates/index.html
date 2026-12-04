@@ -44,8 +44,9 @@
     <div class="profile-avatar-container">
         <img id="myProfileAvatar" src="https://via.placeholder.com/100" alt="avatar">
         <input type="file" id="avatarInput" style="display:none;" accept="image/*">
-        <button onclick="document.getElementById('avatarInput').click()" class="small-btn">Сменить аватарку</button>
+        <button type="button" onclick="document.getElementById('avatarInput').click()" class="small-btn">Сменить аватарку</button>
     </div>
+    <p style="text-align:center; font-weight:bold; margin-bottom:10px;" id="profileUsername"></p>
     <input type="password" id="newPassword" placeholder="Новый пароль (если нужно)">
     
     <label style="display:block; margin-top:10px; font-size:14px;">Цвет ника:</label>
@@ -54,6 +55,7 @@
         <div class="color-opt" data-color="#ff0055" style="background:#ff0055"></div>
         <div class="color-opt" data-color="#00fa9a" style="background:#00fa9a"></div>
         <div class="color-opt" data-color="#ffd700" style="background:#ffd700"></div>
+        <div class="color-opt" data-color="#ffffff" style="background:#ffffff"></div>
     </div>
     
     <button id="saveProfileBtn" class="main-btn">Сохранить изменения</button>
@@ -79,6 +81,7 @@
       </div>
       <h2>Чаты</h2>
       <div class="header-buttons">
+        <button class="icon-btn" id="savedBtn" title="Избранное">⭐</button>
         <button class="icon-btn" id="adminBtn" style="display:none;" title="Админка">👑</button>
         <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
         <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
