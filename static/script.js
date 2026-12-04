@@ -1,6 +1,6 @@
 const API = '';
-let currentUser = null; // { username, display_name }
-let currentChat = null; // username собеседника
+let currentUser = null;
+let currentChat = null;
 let lastMsgId = 0;
 let pollTimer = null;
 
@@ -10,10 +10,24 @@ const loginForm = document.getElementById('loginForm');
 const registerForm = document.getElementById('registerForm');
 const authError = document.getElementById('authError');
 
+// Массив случайных имен для автозаполнения
+const randomNames = [
+  "Космический Осьминог", "Тайный Ниндзя", "Сонный Пингвин", 
+  "Веселый Кактус", "Звездный Странник", "Хитрый Лис", 
+  "Морской Волк", "Пушистый Кот", "Умный Филин", 
+  "Быстрый Гепард", "Лунный Свет", "Вольный Ветер"
+];
+
 function toggleAuth() {
     loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
     registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
     authError.textContent = '';
+
+    // Если открываем форму регистрации — подставляем случайное имя
+    if (registerForm.style.display === 'block') {
+        const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
+        document.getElementById('regDisplayName').value = randomName;
+    }
 }
 
 // Вход
@@ -74,7 +88,7 @@ function loadChats() {
         chatList.innerHTML = '';
         
         users.forEach(u => {
-            if (u.username === currentUser.username) return; // Себя не показываем
+            if (u.username === currentUser.username) return;
             
             const div = document.createElement('div');
             div.className = 'chat-item';
@@ -134,7 +148,6 @@ function loadMessages() {
                 div.innerHTML = content + `<span class="msg-time">${time}</span>`;
                 chatBox.appendChild(div);
                 
-                // Если сообщение от собеседника — уведомление
                 if (m.sender !== currentUser.username && document.hidden) {
                     showNotification(currentChat.display_name, m.text || 'Фотография');
                 }
@@ -188,22 +201,38 @@ function showNotification(title, body) {
     }
 }
 
-// --- ТЕМЫ ---
+// --- ТЕМЫ (Встроены прямо в скрипт) ---
+const themePanel = document.createElement('div');
+themePanel.className = 'theme-panel';
+themePanel.innerHTML = `
+    <div class="theme-option theme-classic-btn" data-theme="theme-classic">🌑 Классика</div>
+    <div class="theme-option theme-sakura-btn" data-theme="theme-sakura">🌸 Сакура</div>
+    <div class="theme-option theme-malachite-btn" data-theme="theme-malachite">💎 Малахит</div>
+`;
+document.body.appendChild(themePanel);
+
 function applyTheme(theme) {
     document.body.className = theme;
     localStorage.setItem('octo_theme', theme);
 }
-applyTheme(localStorage.getItem('octo_theme') || 'theme-dark');
+applyTheme(localStorage.getItem('octo_theme') || 'theme-classic');
 
-document.getElementById('themeBtn').addEventListener('click', (e) => {
+document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
     e.stopPropagation();
-    document.getElementById('themePanel').classList.toggle('open');
+    themePanel.classList.toggle('open');
 });
-document.querySelectorAll('.theme-option').forEach(opt => {
+
+themePanel.querySelectorAll('.theme-option').forEach(opt => {
     opt.addEventListener('click', () => {
         applyTheme(opt.dataset.theme);
-        document.getElementById('themePanel').classList.remove('open');
+        themePanel.classList.remove('open');
     });
+});
+
+document.addEventListener('click', (e) => {
+    if (!themePanel.contains(e.target) && e.target.id !== 'themeToggleBtn') {
+        themePanel.classList.remove('open');
+    }
 });
 
 if ("Notification" in window && Notification.permission !== "granted") {
