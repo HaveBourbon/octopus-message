@@ -4,57 +4,47 @@ let currentChat = null;
 let lastMsgId = 0;
 let pollTimer = null;
 
-// --- ЭЛЕМЕНТЫ АВТОРИЗАЦИИ ---
+// Элементы
 const authScreen = document.getElementById('authScreen');
 const loginForm = document.getElementById('loginForm');
 const registerForm = document.getElementById('registerForm');
 const authError = document.getElementById('authError');
 
-// Массив случайных имен
-const randomNames = [
-  "Космический Осьминог", "Тайный Ниндзя", "Сонный Пингвин", 
-  "Веселый Кактус", "Звездный Странник", "Хитрый Лис", 
-  "Морской Волк", "Пушистый Кот", "Умный Филин", 
-  "Быстрый Гепард", "Лунный Свет", "Вольный Ветер"
-];
+// --- СЛУЧАЙНЫЕ ИМЕНА ---
+const randomNames = ["Космический Осьминог", "Тайный Ниндзя", "Сонный Пингвин", "Веселый Кактус"];
 
 function toggleAuth() {
     loginForm.style.display = loginForm.style.display === 'none' ? 'block' : 'none';
     registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
     authError.textContent = '';
-
     if (registerForm.style.display === 'block') {
-        const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
-        document.getElementById('regDisplayName').value = randomName;
+        document.getElementById('regDisplayName').value = randomNames[Math.floor(Math.random() * randomNames.length)];
     }
 }
 
-// Вход
+// --- ВХОД И РЕГИСТРАЦИЯ ---
 document.getElementById('btnLogin').addEventListener('click', () => {
     const username = document.getElementById('loginUsername').value.trim().toLowerCase();
     const password = document.getElementById('loginPassword').value;
-    
     fetch(`${API}/api/login`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({username, password})
     }).then(r => r.json()).then(data => {
         if (data.error) { authError.textContent = data.error; return; }
-        loginUser({ username, display_name: data.display_name });
+        loginUser({ username, display_name: data.display_name, avatar_url: data.avatar_url, nickname_color: data.nickname_color, is_admin: data.is_admin });
     });
 });
 
-// Регистрация
 document.getElementById('btnRegister').addEventListener('click', () => {
     const display_name = document.getElementById('regDisplayName').value.trim();
     const username = document.getElementById('regUsername').value.trim().toLowerCase();
     const password = document.getElementById('regPassword').value;
-    
     fetch(`${API}/api/register`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({username, password, display_name})
     }).then(r => r.json()).then(data => {
         if (data.error) { authError.textContent = data.error; return; }
-        loginUser({ username, display_name });
+        loginUser({ username, display_name, avatar_url: null, nickname_color: '#2aabee', is_admin: false });
     });
 });
 
@@ -63,10 +53,15 @@ function loginUser(user) {
     localStorage.setItem('octo_user', JSON.stringify(user));
     authScreen.style.display = 'none';
     document.getElementById('app').style.display = 'flex';
+    
+    const myAvatar = document.getElementById('myAvatarSmall');
+    if (user.avatar_url) myAvatar.src = user.avatar_url;
+    if (user.is_admin) document.getElementById('adminBtn').style.display = 'block';
+
     loadChats();
 }
 
-// Проверка при загрузке (сохранение входа)
+// Проверка при загрузке
 const savedUser = localStorage.getItem('octo_user');
 if (savedUser) {
     loginUser(JSON.parse(savedUser));
@@ -86,15 +81,29 @@ function loadChats() {
         const chatList = document.getElementById('chatList');
         chatList.innerHTML = '';
         
+        // Добавляем кнопку "Избранное"
+        const savedDiv = document.createElement('div');
+        savedDiv.className = 'chat-item saved-chat';
+        savedDiv.innerHTML = `
+            <div class="chat-avatar" style="background:#ffd700; color:#000; display:flex; align-items:center; justify-content:center; font-size:20px;">⭐</div>
+            <div class="chat-info">
+                <h3>Избранное</h3>
+                <p>Заметки для себя</p>
+            </div>
+        `;
+        savedDiv.onclick = () => openChat({ username: currentUser.username, display_name: 'Избранное', is_saved: true });
+        chatList.appendChild(savedDiv);
+        
+        // Остальные пользователи
         users.forEach(u => {
             if (u.username === currentUser.username) return;
-            
             const div = document.createElement('div');
             div.className = 'chat-item';
+            const avatarUrl = u.avatar_url ? u.avatar_url : 'https://via.placeholder.com/45';
             div.innerHTML = `
-                <div class="chat-avatar">${u.display_name[0].toUpperCase()}</div>
+                <div class="chat-avatar"><img src="${avatarUrl}" alt="avatar"></div>
                 <div class="chat-info">
-                    <h3>${u.display_name}</h3>
+                    <h3 style="color:${u.nickname_color}">${u.display_name}</h3>
                     <p>@${u.username}</p>
                 </div>
             `;
@@ -109,7 +118,9 @@ function openChat(user) {
     currentChat = user;
     lastMsgId = 0;
     document.getElementById('chatName').textContent = user.display_name;
-    document.getElementById('chatUsername').textContent = '@' + user.username;
+    document.getElementById('chatName').style.color = user.is_saved ? '#ffd700' : (user.nickname_color || '#2aabee');
+    document.getElementById('chatUsername').textContent = user.is_saved ? 'Только вы видите это' : '@' + user.username;
+    
     document.getElementById('chatMessages').innerHTML = '';
     document.getElementById('chatScreen').style.display = 'flex';
     document.getElementById('app').style.display = 'none';
@@ -129,7 +140,10 @@ document.getElementById('backBtn').addEventListener('click', () => {
 // --- СООБЩЕНИЯ ---
 function loadMessages() {
     if (!currentChat) return;
-    fetch(`${API}/api/messages?user1=${currentUser.username}&user2=${currentChat.username}&after=${lastMsgId}`)
+    const u1 = currentUser.username;
+    const u2 = currentChat.is_saved ? currentUser.username : currentChat.username;
+
+    fetch(`${API}/api/messages?user1=${u1}&user2=${u2}&after=${lastMsgId}`)
         .then(r => r.json()).then(msgs => {
             const chatBox = document.getElementById('chatMessages');
             msgs.forEach(m => {
@@ -137,103 +151,141 @@ function loadMessages() {
                 lastMsgId = m.id;
                 
                 const div = document.createElement('div');
-                div.className = `message ${m.sender === currentUser.username ? 'me' : 'them'}`;
+                const isMe = m.sender === currentUser.username;
+                div.className = `message ${isMe ? 'me' : 'them'}`;
                 
                 let content = '';
-                if (m.text) content += `<div>${m.text}</div>`;
-                if (m.file_url) {
-                    // Проверяем, стикер это или обычное фото
-                    if (m.file_url.includes('sticker')) {
-                        content += `<img src="${m.file_url}" style="width:80px;height:80px;object-fit:contain;background:transparent;box-shadow:none;">`;
-                    } else {
-                        content += `<img src="${m.file_url}" alt="photo">`;
-                    }
+                if (m.text && m.text.startsWith('[sticker]')) {
+                    content += `<img src="${m.text.replace('[sticker]', '')}" style="width:80px;height:80px;object-fit:contain;background:transparent;box-shadow:none;">`;
+                } else if (m.text) {
+                    content += `<div>${m.text}</div>`;
                 }
+                if (m.file_url) content += `<img src="${m.file_url}" alt="photo">`;
                 
                 const time = new Date(m.timestamp).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
                 div.innerHTML = content + `<span class="msg-time">${time}</span>`;
                 chatBox.appendChild(div);
-                
-                if (m.sender !== currentUser.username && document.hidden) {
-                    showNotification(currentChat.display_name, m.text || 'Новое сообщение');
-                }
             });
             if (msgs.length > 0) chatBox.scrollTop = chatBox.scrollHeight;
         });
 }
 
-// --- ОТПРАВКА ТЕКСТА ---
+// --- ОТПРАВКА ---
 document.getElementById('sendBtn').addEventListener('click', () => {
     const text = document.getElementById('messageInput').value.trim();
     if (!text) return;
-    
+    const receiver = currentChat.is_saved ? currentUser.username : currentChat.username;
     const formData = new FormData();
     formData.append('sender', currentUser.username);
-    formData.append('receiver', currentChat.username);
+    formData.append('receiver', receiver);
     formData.append('text', text);
     
     document.getElementById('messageInput').value = '';
-    
-    fetch(`${API}/api/messages`, { method: 'POST', body: formData })
-        .then(() => loadMessages());
+    fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => loadMessages());
 });
 
-// --- ОТПРАВКА ФОТО ---
-document.getElementById('attachBtn').addEventListener('click', () => {
-    document.getElementById('fileInput').click();
-});
-
+// --- ФОТО ---
+document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
 document.getElementById('fileInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    
+    const receiver = currentChat.is_saved ? currentUser.username : currentChat.username;
     const formData = new FormData();
     formData.append('sender', currentUser.username);
-    formData.append('receiver', currentChat.username);
+    formData.append('receiver', receiver);
     formData.append('file', file);
     
-    fetch(`${API}/api/messages`, { method: 'POST', body: formData })
-        .then(() => {
-            e.target.value = '';
-            loadMessages();
+    fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => {
+        e.target.value = ''; loadMessages();
+    });
+});
+
+// --- ПРОФИЛЬ ---
+function openProfile() {
+    document.getElementById('profileModal').style.display = 'flex';
+    document.getElementById('profileUsername').textContent = '@' + currentUser.username;
+    if (currentUser.avatar_url) document.getElementById('myProfileAvatar').src = currentUser.avatar_url;
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// Загрузка аватарки
+document.getElementById('avatarInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('username', currentUser.username);
+    formData.append('file', file);
+
+    fetch(`${API}/api/update_profile`, { method: 'POST', body: formData })
+        .then(r => r.json()).then(data => {
+            if (data.avatar_url) {
+                document.getElementById('myProfileAvatar').src = data.avatar_url;
+                document.getElementById('myAvatarSmall').src = data.avatar_url;
+                currentUser.avatar_url = data.avatar_url;
+                localStorage.setItem('octo_user', JSON.stringify(currentUser));
+                loadChats();
+            }
+        });
+});
+
+// Сохранение пароля и цвета
+document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    const newPass = document.getElementById('newPassword').value;
+    const selectedColor = document.querySelector('.color-opt.selected');
+    
+    const formData = new FormData();
+    formData.append('username', currentUser.username);
+    if (newPass) formData.append('password', newPass);
+    if (selectedColor) formData.append('nickname_color', selectedColor.dataset.color);
+
+    fetch(`${API}/api/update_profile`, { method: 'POST', body: formData })
+        .then(r => r.json()).then(() => {
+            alert('Профиль обновлен!');
+            if (selectedColor) {
+                currentUser.nickname_color = selectedColor.dataset.color;
+                localStorage.setItem('octo_user', JSON.stringify(currentUser));
+            }
+            closeModal('profileModal');
+            loadChats();
+        });
+});
+
+// Выбор цвета
+document.querySelectorAll('.color-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+        document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+    });
+});
+
+// --- АДМИНКА ---
+document.getElementById('adminBtn').addEventListener('click', () => {
+    document.getElementById('adminModal').style.display = 'flex';
+    fetch(`${API}/api/admin/stats?admin=${currentUser.username}`)
+        .then(r => r.json()).then(data => {
+            document.getElementById('adminTotal').textContent = data.total;
+            document.getElementById('adminOnline').textContent = data.online;
         });
 });
 
 // --- СТИКЕРЫ ---
-const stickerBtn = document.getElementById('stickerBtn');
-const stickersPanel = document.getElementById('stickersPanel');
-
-stickerBtn.addEventListener('click', (e) => {
+document.getElementById('stickerBtn').addEventListener('click', (e) => {
     e.stopPropagation();
-    stickersPanel.classList.toggle('open');
+    document.getElementById('stickersPanel').classList.toggle('open');
 });
 
-// Отправка стикера (как картинки)
 document.querySelectorAll('.sticker').forEach(sticker => {
     sticker.addEventListener('click', () => {
-        // Отправляем ссылку на стикер как текст с префиксом (сервер сохранит как file_url)
-        // Для простоты мы просто отправляем сообщение с текстом, который начинается на [sticker]
-        const stickerUrl = sticker.src;
-        
+        const receiver = currentChat.is_saved ? currentUser.username : currentChat.username;
         const formData = new FormData();
         formData.append('sender', currentUser.username);
-        formData.append('receiver', currentChat.username);
-        formData.append('text', `[sticker]${stickerUrl}`);
+        formData.append('receiver', receiver);
+        formData.append('text', `[sticker]${sticker.src}`);
         
-        stickersPanel.classList.remove('open');
-        
-        fetch(`${API}/api/messages`, { method: 'POST', body: formData })
-            .then(() => loadMessages());
+        document.getElementById('stickersPanel').classList.remove('open');
+        fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => loadMessages());
     });
 });
-
-// --- УВЕДОМЛЕНИЯ ---
-function showNotification(title, body) {
-    if (Notification.permission === 'granted') {
-        if (navigator.vibrate) navigator.vibrate(200);
-        new Notification(title, { body: body });
-    }
-}
 
 // --- ТЕМЫ ---
 const themePanel = document.createElement('div');
@@ -245,30 +297,18 @@ themePanel.innerHTML = `
 `;
 document.body.appendChild(themePanel);
 
-function applyTheme(theme) {
-    document.body.className = theme;
-    localStorage.setItem('octo_theme', theme);
-}
+function applyTheme(theme) { document.body.className = theme; localStorage.setItem('octo_theme', theme); }
 applyTheme(localStorage.getItem('octo_theme') || 'theme-classic');
 
 document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    themePanel.classList.toggle('open');
+    e.stopPropagation(); themePanel.classList.toggle('open');
 });
-
 themePanel.querySelectorAll('.theme-option').forEach(opt => {
     opt.addEventListener('click', () => {
         applyTheme(opt.dataset.theme);
         themePanel.classList.remove('open');
     });
 });
-
 document.addEventListener('click', (e) => {
-    if (!themePanel.contains(e.target) && e.target.id !== 'themeToggleBtn') {
-        themePanel.classList.remove('open');
-    }
+    if (!themePanel.contains(e.target) && e.target.id !== 'themeToggleBtn') themePanel.classList.remove('open');
 });
-
-if ("Notification" in window && Notification.permission !== "granted") {
-    Notification.requestPermission();
-}
