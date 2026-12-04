@@ -9,7 +9,8 @@ from werkzeug.utils import secure_filename
 app = Flask(__name__)
 CORS(app)
 
-DB_PATH = os.path.join(os.path.dirname(__file__), 'octopus.db')
+# Меняем имя базы данных на новое, чтобы старые ошибки не мешали
+DB_PATH = os.path.join(os.path.dirname(__file__), 'octopus_final.db')
 UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads')
 
 if not os.path.exists(UPLOAD_FOLDER):
