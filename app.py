@@ -3,7 +3,7 @@ from flask_cors import CORS
 import sqlite3
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -16,12 +16,12 @@ if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-ADMIN_USERNAME = "hivebourbon" # Твой никнейм для админки
+ADMIN_USERNAME = "hivebourbon" # Твой ник для админки
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    # Таблица пользователей (добавили аватарку, цвет ника и время онлайна)
+    # Создаем таблицу пользователей
     c.execute('''CREATE TABLE IF NOT EXISTS users (
         username TEXT PRIMARY KEY,
         password TEXT NOT NULL,
@@ -30,7 +30,7 @@ def init_db():
         nickname_color TEXT DEFAULT '#2aabee',
         last_seen TEXT DEFAULT NULL
     )''')
-    # Таблица сообщений
+    # Создаем таблицу сообщений
     c.execute('''CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         sender TEXT NOT NULL,
@@ -52,8 +52,7 @@ def index():
 def uploaded_file(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
-# --- АПИ ПОЛЬЗОВАТЕЛЕЙ ---
-
+# --- ПОЛЬЗОВАТЕЛИ ---
 @app.route('/api/register', methods=['POST'])
 def register():
     data = request.get_json()
@@ -63,7 +62,6 @@ def register():
 
     if not username or not password or not display_name:
         return jsonify({'error': 'Заполните все поля'}), 400
-    
     if not username.isalnum():
         return jsonify({'error': 'Юзернейм только буквы и цифры'}), 400
 
@@ -91,7 +89,6 @@ def login():
     user = c.fetchone()
     
     if user:
-        # Обновляем время последнего визита
         c.execute('UPDATE users SET last_seen = ? WHERE username = ?', (datetime.now().isoformat(), username))
         conn.commit()
         conn.close()
@@ -111,24 +108,16 @@ def get_users():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT username, display_name, avatar_url, nickname_color, last_seen FROM users')
-    users = []
-    for r in c.fetchall():
-        users.append({
-            'username': r[0], 
-            'display_name': r[1], 
-            'avatar_url': r[2],
-            'nickname_color': r[3],
-            'last_seen': r[4]
-        })
+    users = [{'username': r[0], 'display_name': r[1], 'avatar_url': r[2], 'nickname_color': r[3], 'last_seen': r[4]} for r in c.fetchall()]
     conn.close()
     return jsonify(users)
 
-# --- СМЕНА ПАРОЛЯ И АВАТАРКИ ---
 @app.route('/api/update_profile', methods=['POST'])
 def update_profile():
     username = request.form.get('username')
     new_password = request.form.get('password')
     file_url = None
+    nickname_color = request.form.get('nickname_color')
 
     if 'file' in request.files:
         file = request.files['file']
@@ -141,13 +130,12 @@ def update_profile():
 
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    
     if file_url:
         c.execute('UPDATE users SET avatar_url = ? WHERE username = ?', (file_url, username))
     if new_password:
         c.execute('UPDATE users SET password = ? WHERE username = ?', (new_password, username))
-    if request.form.get('nickname_color'):
-        c.execute('UPDATE users SET nickname_color = ? WHERE username = ?', (request.form.get('nickname_color'), username))
+    if nickname_color:
+        c.execute('UPDATE users SET nickname_color = ? WHERE username = ?', (nickname_color, username))
 
     conn.commit()
     conn.close()
@@ -159,20 +147,15 @@ def admin_stats():
     admin_user = request.args.get('admin')
     if admin_user != ADMIN_USERNAME:
         return jsonify({'error': 'Доступ запрещен'}), 403
-        
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT COUNT(*) FROM users')
-    total_users = c.fetchone()[0]
-    
-    # Считаем онлайн (были активны последние 5 минут)
-    from datetime import timedelta
+    total = c.fetchone()[0]
     five_mins_ago = (datetime.now() - timedelta(minutes=5)).isoformat()
     c.execute('SELECT COUNT(*) FROM users WHERE last_seen > ?', (five_mins_ago,))
-    online_users = c.fetchone()[0]
-    
+    online = c.fetchone()[0]
     conn.close()
-    return jsonify({'total': total_users, 'online': online_users})
+    return jsonify({'total': total, 'online': online})
 
 # --- СООБЩЕНИЯ ---
 @app.route('/api/messages', methods=['GET'])
@@ -184,18 +167,15 @@ def get_messages():
     if not user1 or not user2:
         return jsonify({'error': 'Не указаны пользователи'}), 400
 
-    # Обновляем время онлайна для того, кто запрашивает
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('UPDATE users SET last_seen = ? WHERE username = ?', (datetime.now().isoformat(), user1))
-    
     c.execute('''SELECT id, sender, receiver, text, file_url, timestamp FROM messages 
                  WHERE ((sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?))
                  AND id > ? ORDER BY id''', (user1, user2, user2, user1, after_id))
     rows = c.fetchall()
     conn.commit()
     conn.close()
-    
     return jsonify([{'id': r[0], 'sender': r[1], 'receiver': r[2], 'text': r[3], 'file_url': r[4], 'timestamp': r[5]} for r in rows])
 
 @app.route('/api/messages', methods=['POST'])
@@ -219,7 +199,6 @@ def send_message():
     timestamp = datetime.now().isoformat()
     c.execute('INSERT INTO messages (sender, receiver, text, file_url, timestamp) VALUES (?, ?, ?, ?, ?)',
               (sender, receiver, text, file_url, timestamp))
-    # Обновляем онлайн отправителя
     c.execute('UPDATE users SET last_seen = ? WHERE username = ?', (timestamp, sender))
     conn.commit()
     conn.close()
