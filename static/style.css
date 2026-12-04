@@ -1,67 +1,80 @@
-:root {
-  --bg: #0e1621; --panel: #17212b; --panel-2: #1c2733;
-  --accent: #2aabee; --text: #ffffff; --text-dim: #8a97a5;
-  --my-bubble: #2b5278; --their-bubble: #182533; --border: #24323f;
-}
-body.theme-light {
-  --bg: #e7ebf0; --panel: #ffffff; --panel-2: #f4f6f9;
-  --accent: #3390ec; --text: #1a1a1a; --text-dim: #707579;
-  --my-bubble: #d9fdd3; --their-bubble: #ffffff; --border: #dfe3e8;
-}
-body.theme-pink {
-  --bg: #2b1b2e; --panel: #3a2438; --panel-2: #462e44;
-  --accent: #ff6bb5; --text: #fff0f7; --text-dim: #c9a5bd;
-  --my-bubble: #8a2b62; --their-bubble: #4a2f47; --border: #5a3a56;
-}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#17212b">
+<title>octopus message 🐙</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-classic">
 
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
-body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; justify-content: center; }
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-avatar">🐙</div>
+    <h1>octopus message</h1>
+    
+    <div id="loginForm">
+      <p class="auth-hint">Вход в аккаунт</p>
+      <input type="text" id="loginUsername" placeholder="Юзернейм (например, user123)" autocomplete="off">
+      <input type="password" id="loginPassword" placeholder="Пароль">
+      <button id="btnLogin">Войти</button>
+      <p class="auth-switch" onclick="toggleAuth()">Нет аккаунта? <b>Зарегистрироваться</b></p>
+    </div>
 
-/* Экран авторизации */
-.auth-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); z-index: 100; padding: 20px; }
-.auth-card { background: var(--panel); padding: 30px; border-radius: 20px; text-align: center; max-width: 350px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.auth-avatar { font-size: 60px; margin-bottom: 10px; }
-.auth-card h1 { font-size: 20px; margin-bottom: 20px; }
-.auth-card input { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 16px; outline: none; }
-.auth-card input:focus { border-color: var(--accent); }
-.auth-card button { width: 100%; padding: 14px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 15px; }
-.auth-switch { font-size: 14px; color: var(--text-dim); cursor: pointer; }
-.auth-switch b { color: var(--accent); }
-.auth-error { color: #ff6b6b; font-size: 13px; margin-top: 10px; }
+    <div id="registerForm" style="display:none;">
+      <p class="auth-hint">Создать аккаунт</p>
+      <input type="text" id="regDisplayName" placeholder="Твоё имя (или оставь случайное)" autocomplete="off">
+      <input type="text" id="regUsername" placeholder="Юзернейм (латиницей, без пробелов)" autocomplete="off">
+      <input type="password" id="regPassword" placeholder="Пароль">
+      <button id="btnRegister">Создать</button>
+      <p class="auth-switch" onclick="toggleAuth()">Уже есть аккаунт? <b>Войти</b></p>
+    </div>
+    <p class="auth-error" id="authError"></p>
+  </div>
+</div>
 
-/* Основной интерфейс (Сайдбар) */
-.app { width: 100%; max-width: 800px; height: 100vh; background: var(--panel); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
-.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); }
-.search-bar { padding: 10px; display: flex; gap: 10px; border-bottom: 1px solid var(--border); }
-.search-bar input { flex: 1; padding: 10px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); outline: none; }
-.search-bar button { background: transparent; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; }
-.chat-list { flex: 1; overflow-y: auto; }
-.chat-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.2s; }
-.chat-item:hover { background: var(--panel-2); }
-.chat-avatar { width: 45px; height: 45px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 15px; color: #fff; }
-.chat-info h3 { font-size: 16px; margin-bottom: 3px; }
-.chat-info p { font-size: 13px; color: var(--text-dim); }
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС (СПИСОК ЧАТОВ) -->
+<div class="app" id="app" style="display:none">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Чаты</h2>
+      <div class="header-buttons">
+        <!-- Кнопка тем -->
+        <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
+        <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchUser" placeholder="Найти пользователя...">
+      <button id="btnSearch">🔍</button>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+  </div>
+</div>
 
-/* Экран чата */
-.chat-screen { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; z-index: 10; }
-.chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--panel); border-bottom: 1px solid var(--border); }
-.chat-header-info { flex: 1; margin-left: 15px; }
-.chat-header-info h2 { font-size: 16px; }
-.chat-header-info span { font-size: 12px; color: var(--text-dim); }
-.icon-btn { background: transparent; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; padding: 5px; }
+<!-- ЭКРАН ЧАТА -->
+<div class="chat-screen" id="chatScreen" style="display:none">
+  <div class="chat-header">
+    <button class="icon-btn" id="backBtn">←</button>
+    <div class="chat-header-info">
+      <h2 id="chatName">Имя</h2>
+      <span id="chatUsername">@username</span>
+    </div>
+  </div>
+  
+  <div class="chat-messages" id="chatMessages"></div>
+  
+  <div class="chat-input-area">
+    <button class="icon-btn" id="attachBtn">📎</button>
+    <input type="file" id="fileInput" style="display:none;" accept="image/*">
+    <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
+    <button class="send-btn" id="sendBtn">➤</button>
+  </div>
+</div>
 
-.chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-.message { max-width: 75%; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
-.message.me { align-self: flex-end; background: var(--my-bubble); border-bottom-right-radius: 2px; }
-.message.them { align-self: flex-start; background: var(--their-bubble); border-bottom-left-radius: 2px; }
-.message img { max-width: 100%; border-radius: 8px; margin-top: 5px; }
-.msg-time { font-size: 11px; color: var(--text-dim); text-align: right; margin-top: 4px; display: block; }
-
-.chat-input-area { display: flex; align-items: flex-end; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); gap: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-.chat-input-area textarea { flex: 1; padding: 12px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); resize: none; outline: none; font-size: 15px; max-height: 100px; }
-.send-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
-
-.theme-panel { position: absolute; top: 60px; right: 15px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: none; z-index: 20; }
-.theme-panel.open { display: block; }
-.theme-option { padding: 8px 12px; cursor: pointer; border-radius: 5px; }
-.theme-option:hover { background: var(--panel-2); }
+<script src="/static/script.js"></script>
+</body>
+</html>
