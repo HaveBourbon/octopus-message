@@ -1,0 +1,12 @@
+{
+  "name": "octopus message 🐙",
+  "short_name": "octopus",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1621",
+  "theme_color": "#17212b",
+  "icons": [
+    { "src": "/static/icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
