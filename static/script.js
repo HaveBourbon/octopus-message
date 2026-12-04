@@ -174,4 +174,110 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
     formData.append('sender', currentUser.username);
     formData.append('receiver', receiver);
     formData.append('file', file);
-    fetch(`${API}/api/messages`, {
+    fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => {
+        e.target.value = ''; loadMessages();
+    });
+});
+function openProfile() {
+    document.getElementById('profileModal').style.display = 'flex';
+    document.getElementById('profileUsername').textContent = '@' + currentUser.username;
+    if (currentUser.avatar_url) document.getElementById('myProfileAvatar').src = currentUser.avatar_url;
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+document.getElementById('avatarInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('username', currentUser.username);
+    formData.append('file', file);
+
+    fetch(`${API}/api/update_profile`, { method: 'POST', body: formData })
+        .then(r => r.json()).then(data => {
+            if (data.avatar_url) {
+                document.getElementById('myProfileAvatar').src = data.avatar_url;
+                document.getElementById('myAvatarSmall').src = data.avatar_url;
+                currentUser.avatar_url = data.avatar_url;
+                localStorage.setItem('octo_user', JSON.stringify(currentUser));
+                loadChats();
+            }
+        });
+});
+
+document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    const newPass = document.getElementById('newPassword').value;
+    const selectedColor = document.querySelector('.color-opt.selected');
+    const formData = new FormData();
+    formData.append('username', currentUser.username);
+    if (newPass) formData.append('password', newPass);
+    if (selectedColor) formData.append('nickname_color', selectedColor.dataset.color);
+
+    fetch(`${API}/api/update_profile`, { method: 'POST', body: formData })
+        .then(r => r.json()).then(() => {
+            alert('Профиль обновлен!');
+            if (selectedColor) {
+                currentUser.nickname_color = selectedColor.dataset.color;
+                localStorage.setItem('octo_user', JSON.stringify(currentUser));
+            }
+            closeModal('profileModal');
+            loadChats();
+        });
+});
+
+document.querySelectorAll('.color-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+        document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+    });
+});
+
+document.getElementById('adminBtn').addEventListener('click', () => {
+    document.getElementById('adminModal').style.display = 'flex';
+    fetch(`${API}/api/admin/stats?admin=${currentUser.username}`)
+        .then(r => r.json()).then(data => {
+            document.getElementById('adminTotal').textContent = data.total;
+            document.getElementById('adminOnline').textContent = data.online;
+        });
+});
+
+document.getElementById('stickerBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('stickersPanel').classList.toggle('open');
+});
+
+document.querySelectorAll('.sticker').forEach(sticker => {
+    sticker.addEventListener('click', () => {
+        const receiver = currentChat.is_saved ? currentUser.username : currentChat.username;
+        const formData = new FormData();
+        formData.append('sender', currentUser.username);
+        formData.append('receiver', receiver);
+        formData.append('text', `[sticker]${sticker.src}`);
+        document.getElementById('stickersPanel').classList.remove('open');
+        fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => loadMessages());
+    });
+});
+
+const themePanel = document.createElement('div');
+themePanel.className = 'theme-panel';
+themePanel.innerHTML = `
+    <div class="theme-option theme-classic-btn" data-theme="theme-classic">🌑 Классика</div>
+    <div class="theme-option theme-sakura-btn" data-theme="theme-sakura">🌸 Сакура</div>
+    <div class="theme-option theme-malachite-btn" data-theme="theme-malachite">💎 Малахит</div>
+`;
+document.body.appendChild(themePanel);
+
+function applyTheme(theme) { document.body.className = theme; localStorage.setItem('octo_theme', theme); }
+applyTheme(localStorage.getItem('octo_theme') || 'theme-classic');
+
+document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+    e.stopPropagation(); themePanel.classList.toggle('open');
+});
+themePanel.querySelectorAll('.theme-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+        applyTheme(opt.dataset.theme);
+        themePanel.classList.remove('open');
+    });
+});
+document.addEventListener('click', (e) => {
+    if (!themePanel.contains(e.target) && e.target.id !== 'themeToggleBtn') themePanel.classList.remove('open');
+});
