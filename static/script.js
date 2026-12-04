@@ -68,11 +68,13 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
     location.reload();
 });
 
+// --- СПИСОК ЧАТОВ И ПОИСК ---
 function loadChats() {
     fetch(`${API}/api/users`).then(r => r.json()).then(users => {
         const chatList = document.getElementById('chatList');
         chatList.innerHTML = '';
         
+        // 1. Добавляем Избранное
         const savedDiv = document.createElement('div');
         savedDiv.className = 'chat-item saved-chat';
         savedDiv.innerHTML = `
@@ -85,10 +87,17 @@ function loadChats() {
         savedDiv.onclick = () => openChat({ username: currentUser.username, display_name: 'Избранное', is_saved: true });
         chatList.appendChild(savedDiv);
         
+        // 2. Контейнер для пользователей (чтобы поиск работал только по ним)
+        const usersContainer = document.createElement('div');
+        usersContainer.id = 'usersContainer';
+        
         users.forEach(u => {
-            if (u.username === currentUser.username) return;
+            if (u.username === currentUser.username) return; // Себя не показываем
             const div = document.createElement('div');
             div.className = 'chat-item';
+            div.setAttribute('data-username', u.username.toLowerCase());
+            div.setAttribute('data-displayname', u.display_name.toLowerCase());
+            
             const avatarUrl = u.avatar_url ? u.avatar_url : 'https://via.placeholder.com/45';
             div.innerHTML = `
                 <div class="chat-avatar"><img src="${avatarUrl}" alt="avatar"></div>
@@ -98,11 +107,29 @@ function loadChats() {
                 </div>
             `;
             div.onclick = () => openChat(u);
-            chatList.appendChild(div);
+            usersContainer.appendChild(div);
         });
+        chatList.appendChild(usersContainer);
     });
 }
 
+// Логика поиска (фильтрация списка)
+document.getElementById('searchUser').addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase().trim();
+    const users = document.querySelectorAll('#usersContainer .chat-item');
+    
+    users.forEach(user => {
+        const username = user.getAttribute('data-username');
+        const displayname = user.getAttribute('data-displayname');
+        if (username.includes(query) || displayname.includes(query)) {
+            user.style.display = 'flex';
+        } else {
+            user.style.display = 'none';
+        }
+    });
+});
+
+// --- ОТКРЫТИЕ ЧАТА ---
 function openChat(user) {
     currentChat = user;
     lastMsgId = 0;
@@ -112,6 +139,7 @@ function openChat(user) {
     document.getElementById('chatMessages').innerHTML = '';
     document.getElementById('chatScreen').style.display = 'flex';
     document.getElementById('app').style.display = 'none';
+    
     loadMessages();
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(loadMessages, 2000);
@@ -122,8 +150,10 @@ document.getElementById('backBtn').addEventListener('click', () => {
     document.getElementById('app').style.display = 'flex';
     if (pollTimer) clearInterval(pollTimer);
     loadChats();
+    document.getElementById('searchUser').value = ''; // Сброс поиска при выходе
 });
 
+// --- СООБЩЕНИЯ ---
 function loadMessages() {
     if (!currentChat) return;
     const u1 = currentUser.username;
@@ -138,6 +168,7 @@ function loadMessages() {
                 const div = document.createElement('div');
                 const isMe = m.sender === currentUser.username;
                 div.className = `message ${isMe ? 'me' : 'them'}`;
+                
                 let content = '';
                 if (m.text && m.text.startsWith('[sticker]')) {
                     content += `<img src="${m.text.replace('[sticker]', '')}" style="width:80px;height:80px;object-fit:contain;background:transparent;box-shadow:none;">`;
@@ -145,6 +176,7 @@ function loadMessages() {
                     content += `<div>${m.text}</div>`;
                 }
                 if (m.file_url) content += `<img src="${m.file_url}" alt="photo">`;
+                
                 const time = new Date(m.timestamp).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
                 div.innerHTML = content + `<span class="msg-time">${time}</span>`;
                 chatBox.appendChild(div);
@@ -165,6 +197,7 @@ document.getElementById('sendBtn').addEventListener('click', () => {
     fetch(`${API}/api/messages`, { method: 'POST', body: formData }).then(() => loadMessages());
 });
 
+// --- ФОТО ---
 document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
 document.getElementById('fileInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -179,6 +212,7 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
     });
 });
 
+// --- ПРОФИЛЬ ---
 function openProfile() {
     document.getElementById('profileModal').style.display = 'flex';
     document.getElementById('profileUsername').textContent = '@' + currentUser.username;
@@ -232,6 +266,7 @@ document.querySelectorAll('.color-opt').forEach(opt => {
     });
 });
 
+// --- АДМИНКА ---
 document.getElementById('adminBtn').addEventListener('click', () => {
     document.getElementById('adminModal').style.display = 'flex';
     fetch(`${API}/api/admin/stats?admin=${currentUser.username}`)
@@ -241,6 +276,7 @@ document.getElementById('adminBtn').addEventListener('click', () => {
         });
 });
 
+// --- СТИКЕРЫ ---
 document.getElementById('stickerBtn').addEventListener('click', (e) => {
     e.stopPropagation();
     document.getElementById('stickersPanel').classList.toggle('open');
@@ -258,6 +294,7 @@ document.querySelectorAll('.sticker').forEach(sticker => {
     });
 });
 
+// --- ТЕМЫ ---
 const themePanel = document.createElement('div');
 themePanel.className = 'theme-panel';
 themePanel.innerHTML = `
