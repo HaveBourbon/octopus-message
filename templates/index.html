@@ -8,7 +8,7 @@
 <link rel="manifest" href="/static/manifest.json">
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="theme-dark">
+<body class="theme-classic">
 
 <!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div id="authScreen" class="auth-screen">
@@ -18,7 +18,7 @@
     
     <div id="loginForm">
       <p class="auth-hint">Вход в аккаунт</p>
-      <input type="text" id="loginUsername" placeholder="Юзернейм (например, mama)" autocomplete="off">
+      <input type="text" id="loginUsername" placeholder="Юзернейм (например, user123)" autocomplete="off">
       <input type="password" id="loginPassword" placeholder="Пароль">
       <button id="btnLogin">Войти</button>
       <p class="auth-switch" onclick="toggleAuth()">Нет аккаунта? <b>Зарегистрироваться</b></p>
@@ -26,7 +26,7 @@
 
     <div id="registerForm" style="display:none;">
       <p class="auth-hint">Создать аккаунт</p>
-      <input type="text" id="regDisplayName" placeholder="Твоё имя (например, Мама)" autocomplete="off">
+      <input type="text" id="regDisplayName" placeholder="Твоё имя (или оставь случайное)" autocomplete="off">
       <input type="text" id="regUsername" placeholder="Юзернейм (латиницей, без пробелов)" autocomplete="off">
       <input type="password" id="regPassword" placeholder="Пароль">
       <button id="btnRegister">Создать</button>
@@ -41,15 +41,16 @@
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>Чаты</h2>
-      <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
+      <div class="header-buttons">
+        <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
+        <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
+      </div>
     </div>
     <div class="search-bar">
       <input type="text" id="searchUser" placeholder="Найти пользователя...">
       <button id="btnSearch">🔍</button>
     </div>
-    <div class="chat-list" id="chatList">
-      <!-- Сюда будут добавляться чаты -->
-    </div>
+    <div class="chat-list" id="chatList"></div>
   </div>
 </div>
 
@@ -61,7 +62,6 @@
       <h2 id="chatName">Имя</h2>
       <span id="chatUsername">@username</span>
     </div>
-    <button class="icon-btn" id="themeBtn">🎨</button>
   </div>
   
   <div class="chat-messages" id="chatMessages"></div>
@@ -72,14 +72,6 @@
     <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
     <button class="send-btn" id="sendBtn">➤</button>
   </div>
-</div>
-
-<!-- ПАНЕЛЬ ТЕМ -->
-<div class="theme-panel" id="themePanel">
-  <h3>Темы</h3>
-  <div class="theme-option" data-theme="theme-dark">Тёмная</div>
-  <div class="theme-option" data-theme="theme-light">Светлая</div>
-  <div class="theme-option" data-theme="theme-pink">Розовая</div>
 </div>
 
 <script src="/static/script.js"></script>
