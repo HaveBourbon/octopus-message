@@ -3,9 +3,9 @@
   "short_name": "octopus",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1621",
-  "theme_color": "#17212b",
-  "description": "Мессенджер с мамой",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Мессенджер octopus",
   "icons": [
     {
       "src": "/static/icon.png",
