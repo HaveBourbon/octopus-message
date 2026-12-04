@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#17212b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>octopus message 🐙</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="apple-touch-icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-dark">
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-avatar">🐙</div>
+    <h1>octopus message</h1>
+    <p class="login-hint">Введи код доступа</p>
+    <input type="password" id="codeInput" placeholder="Код" autocomplete="off">
+    <input type="text" id="nameInput" placeholder="Твоё имя" maxlength="20">
+    <button id="loginBtn">Войти 🐙</button>
+    <p class="login-error" id="loginError"></p>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <div class="header">
+    <div class="avatar">🐙</div>
+    <div class="header-info">
+      <h1>octopus message</h1>
+      <div class="status"><span class="dot"></span> <span id="statusText">в сети</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" title="Тема">🎨</button>
+      <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
+    </div>
+  </div>
+
+  <div class="theme-panel" id="themePanel">
+    <h3>Темы</h3>
+    <div class="theme-option" data-theme="theme-dark"><span class="theme-swatch" style="background:#17212b"></span> Тёмная</div>
+    <div class="theme-option" data-theme="theme-light"><span class="theme-swatch" style="background:#e7ebf0"></span> Светлая</div>
+    <div class="theme-option" data-theme="theme-pink"><span class="theme-swatch" style="background:#ff6bb5"></span> Розовая</div>
+    <div class="theme-option" data-theme="theme-forest"><span class="theme-swatch" style="background:#4ddb7a"></span> Лесная</div>
+    <div class="theme-option" data-theme="theme-sunset"><span class="theme-swatch" style="background:#ff8b3d"></span> Закат</div>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="composer">
+    <div class="input-wrap">
+      <textarea id="input" rows="1" placeholder="Сообщение..."></textarea>
+    </div>
+    <button class="send-btn" id="sendBtn">➤</button>
+  </div>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
