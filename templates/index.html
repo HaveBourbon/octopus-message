@@ -18,7 +18,7 @@
     
     <div id="loginForm">
       <p class="auth-hint">Вход в аккаунт</p>
-      <input type="text" id="loginUsername" placeholder="Юзернейм (например, user123)" autocomplete="off">
+      <input type="text" id="loginUsername" placeholder="Юзернейм (например, kosmo)" autocomplete="off">
       <input type="password" id="loginPassword" placeholder="Пароль">
       <button id="btnLogin">Войти</button>
       <p class="auth-switch" onclick="toggleAuth()">Нет аккаунта? <b>Зарегистрироваться</b></p>
@@ -26,7 +26,7 @@
 
     <div id="registerForm" style="display:none;">
       <p class="auth-hint">Создать аккаунт</p>
-      <input type="text" id="regDisplayName" placeholder="Твоё имя (или оставь случайное)" autocomplete="off">
+      <input type="text" id="regDisplayName" placeholder="Твоё имя (например, Космо Осьминог)" autocomplete="off">
       <input type="text" id="regUsername" placeholder="Юзернейм (латиницей, без пробелов)" autocomplete="off">
       <input type="password" id="regPassword" placeholder="Пароль">
       <button id="btnRegister">Создать</button>
@@ -36,19 +36,56 @@
   </div>
 </div>
 
+<!-- ОКНО ПРОФИЛЯ -->
+<div class="modal" id="profileModal" style="display:none;">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('profileModal')">&times;</span>
+    <h2>Мой профиль</h2>
+    <div class="profile-avatar-container">
+        <img id="myProfileAvatar" src="https://via.placeholder.com/100" alt="avatar">
+        <input type="file" id="avatarInput" style="display:none;" accept="image/*">
+        <button onclick="document.getElementById('avatarInput').click()" class="small-btn">Сменить аватарку</button>
+    </div>
+    <input type="password" id="newPassword" placeholder="Новый пароль (если нужно)">
+    
+    <label style="display:block; margin-top:10px; font-size:14px;">Цвет ника:</label>
+    <div class="color-picker">
+        <div class="color-opt" data-color="#2aabee" style="background:#2aabee"></div>
+        <div class="color-opt" data-color="#ff0055" style="background:#ff0055"></div>
+        <div class="color-opt" data-color="#00fa9a" style="background:#00fa9a"></div>
+        <div class="color-opt" data-color="#ffd700" style="background:#ffd700"></div>
+    </div>
+    
+    <button id="saveProfileBtn" class="main-btn">Сохранить изменения</button>
+  </div>
+</div>
+
+<!-- ОКНО АДМИНКИ -->
+<div class="modal" id="adminModal" style="display:none;">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+    <h2>Панель Админа 👑</h2>
+    <p>Всего пользователей: <b id="adminTotal">0</b></p>
+    <p>Сейчас онлайн: <b id="adminOnline">0</b></p>
+  </div>
+</div>
+
 <!-- ОСНОВНОЙ ИНТЕРФЕЙС (СПИСОК ЧАТОВ) -->
 <div class="app" id="app" style="display:none">
   <div class="sidebar">
     <div class="sidebar-header">
+      <div class="my-profile" onclick="openProfile()">
+        <img id="myAvatarSmall" src="https://via.placeholder.com/40" alt="Me">
+      </div>
       <h2>Чаты</h2>
       <div class="header-buttons">
+        <button class="icon-btn" id="adminBtn" style="display:none;" title="Админка">👑</button>
         <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
         <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
       </div>
     </div>
     <div class="search-bar">
       <input type="text" id="searchUser" placeholder="Найти пользователя...">
-      <button id="btnSearch">🔍</button>
     </div>
     <div class="chat-list" id="chatList"></div>
   </div>
@@ -60,18 +97,16 @@
     <button class="icon-btn" id="backBtn">←</button>
     <div class="chat-header-info">
       <h2 id="chatName">Имя</h2>
-      <span id="chatUsername">@username</span>
+      <span id="chatStatus" style="font-size:12px; color:var(--text-dim);">Был(а) недавно</span>
     </div>
   </div>
   
   <div class="chat-messages" id="chatMessages"></div>
   
-  <!-- ПАНЕЛЬ СТИКЕРОВ -->
   <div class="stickers-panel" id="stickersPanel">
       <img src="https://i.imgur.com/3Q4w5vO.png" class="sticker" alt="dog1">
       <img src="https://i.imgur.com/5Q4w5vO.png" class="sticker" alt="dog2">
       <img src="https://i.imgur.com/8Q4w5vO.png" class="sticker" alt="dog3">
-      <img src="https://i.imgur.com/2Q4w5vO.png" class="sticker" alt="dog4">
   </div>
 
   <div class="chat-input-area">
