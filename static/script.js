@@ -178,6 +178,7 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
         e.target.value = ''; loadMessages();
     });
 });
+
 function openProfile() {
     document.getElementById('profileModal').style.display = 'flex';
     document.getElementById('profileUsername').textContent = '@' + currentUser.username;
@@ -263,6 +264,7 @@ themePanel.innerHTML = `
     <div class="theme-option theme-classic-btn" data-theme="theme-classic">🌑 Классика</div>
     <div class="theme-option theme-sakura-btn" data-theme="theme-sakura">🌸 Сакура</div>
     <div class="theme-option theme-malachite-btn" data-theme="theme-malachite">💎 Малахит</div>
+    <div class="theme-option theme-obsidian-btn" data-theme="theme-obsidian">🖤 Обсидиан</div>
 `;
 document.body.appendChild(themePanel);
 
