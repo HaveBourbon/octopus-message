@@ -10,7 +10,7 @@ const loginForm = document.getElementById('loginForm');
 const registerForm = document.getElementById('registerForm');
 const authError = document.getElementById('authError');
 
-// Массив случайных имен для автозаполнения
+// Массив случайных имен
 const randomNames = [
   "Космический Осьминог", "Тайный Ниндзя", "Сонный Пингвин", 
   "Веселый Кактус", "Звездный Странник", "Хитрый Лис", 
@@ -23,7 +23,6 @@ function toggleAuth() {
     registerForm.style.display = registerForm.style.display === 'none' ? 'block' : 'none';
     authError.textContent = '';
 
-    // Если открываем форму регистрации — подставляем случайное имя
     if (registerForm.style.display === 'block') {
         const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
         document.getElementById('regDisplayName').value = randomName;
@@ -186,55 +185,3 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
     formData.append('receiver', currentChat.username);
     formData.append('file', file);
     
-    fetch(`${API}/api/messages`, { method: 'POST', body: formData })
-        .then(() => {
-            e.target.value = '';
-            loadMessages();
-        });
-});
-
-// --- УВЕДОМЛЕНИЯ ---
-function showNotification(title, body) {
-    if (Notification.permission === 'granted') {
-        if (navigator.vibrate) navigator.vibrate(200);
-        new Notification(title, { body: body });
-    }
-}
-
-// --- ТЕМЫ (Встроены прямо в скрипт) ---
-const themePanel = document.createElement('div');
-themePanel.className = 'theme-panel';
-themePanel.innerHTML = `
-    <div class="theme-option theme-classic-btn" data-theme="theme-classic">🌑 Классика</div>
-    <div class="theme-option theme-sakura-btn" data-theme="theme-sakura">🌸 Сакура</div>
-    <div class="theme-option theme-malachite-btn" data-theme="theme-malachite">💎 Малахит</div>
-`;
-document.body.appendChild(themePanel);
-
-function applyTheme(theme) {
-    document.body.className = theme;
-    localStorage.setItem('octo_theme', theme);
-}
-applyTheme(localStorage.getItem('octo_theme') || 'theme-classic');
-
-document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    themePanel.classList.toggle('open');
-});
-
-themePanel.querySelectorAll('.theme-option').forEach(opt => {
-    opt.addEventListener('click', () => {
-        applyTheme(opt.dataset.theme);
-        themePanel.classList.remove('open');
-    });
-});
-
-document.addEventListener('click', (e) => {
-    if (!themePanel.contains(e.target) && e.target.id !== 'themeToggleBtn') {
-        themePanel.classList.remove('open');
-    }
-});
-
-if ("Notification" in window && Notification.permission !== "granted") {
-    Notification.requestPermission();
-}
