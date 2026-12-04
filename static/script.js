@@ -47,6 +47,11 @@ function startApp() {
   loadMessages();
   startPolling();
   inputEl.focus();
+  
+  // Запрашиваем разрешение на уведомления
+  if ("Notification" in window && Notification.permission !== "granted") {
+      Notification.requestPermission();
+  }
 }
 
 function renderMessage(msg) {
@@ -74,10 +79,38 @@ function loadMessages() {
       msgs.forEach(m => {
         renderMessage(m);
         lastId = Math.max(lastId, m.id);
+        
+        // Если сообщение не от меня — показываем уведомление и вибрируем
+        if (m.sender !== myName) {
+            showNotification(m.sender, m.text);
+        }
       });
       if (msgs.length > 0) chatEl.scrollTop = chatEl.scrollHeight;
     })
     .catch(err => console.error(err));
+}
+
+function showNotification(sender, text) {
+    if (!("Notification" in window)) return;
+    
+    // Вибрация
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+
+    if (Notification.permission === "granted") {
+        const options = {
+            body: text,
+            icon: '/static/icon.png',
+            vibrate: [200, 100, 200],
+            tag: 'octopus-msg'
+        };
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(registration => {
+                registration.showNotification(sender, options);
+            });
+        } else {
+            new Notification(sender, options);
+        }
+    } 
 }
 
 function startPolling() {
@@ -145,4 +178,8 @@ if (myName && accessCode) {
   codeInput.value = accessCode;
   nameInput.value = myName;
   startApp();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js').catch(() => {});
 }
