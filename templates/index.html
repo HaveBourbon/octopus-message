@@ -42,7 +42,6 @@
     <div class="sidebar-header">
       <h2>Чаты</h2>
       <div class="header-buttons">
-        <!-- Кнопка тем -->
         <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
         <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
       </div>
@@ -67,7 +66,16 @@
   
   <div class="chat-messages" id="chatMessages"></div>
   
+  <!-- ПАНЕЛЬ СТИКЕРОВ -->
+  <div class="stickers-panel" id="stickersPanel">
+      <img src="https://i.imgur.com/3Q4w5vO.png" class="sticker" alt="dog1">
+      <img src="https://i.imgur.com/5Q4w5vO.png" class="sticker" alt="dog2">
+      <img src="https://i.imgur.com/8Q4w5vO.png" class="sticker" alt="dog3">
+      <img src="https://i.imgur.com/2Q4w5vO.png" class="sticker" alt="dog4">
+  </div>
+
   <div class="chat-input-area">
+    <button class="icon-btn" id="stickerBtn" title="Стикеры">🐶</button>
     <button class="icon-btn" id="attachBtn">📎</button>
     <input type="file" id="fileInput" style="display:none;" accept="image/*">
     <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
