@@ -4,57 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#17212b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>octopus message 🐙</title>
 <link rel="manifest" href="/static/manifest.json">
-<link rel="apple-touch-icon" href="/static/icon.png">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="theme-dark">
 
-<div id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <div class="login-avatar">🐙</div>
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-avatar">🐙</div>
     <h1>octopus message</h1>
-    <p class="login-hint">Введи код доступа</p>
-    <input type="password" id="codeInput" placeholder="Код" autocomplete="off">
-    <input type="text" id="nameInput" placeholder="Твоё имя" maxlength="20">
-    <button id="loginBtn">Войти 🐙</button>
-    <p class="login-error" id="loginError"></p>
+    
+    <div id="loginForm">
+      <p class="auth-hint">Вход в аккаунт</p>
+      <input type="text" id="loginUsername" placeholder="Юзернейм (например, mama)" autocomplete="off">
+      <input type="password" id="loginPassword" placeholder="Пароль">
+      <button id="btnLogin">Войти</button>
+      <p class="auth-switch" onclick="toggleAuth()">Нет аккаунта? <b>Зарегистрироваться</b></p>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+      <p class="auth-hint">Создать аккаунт</p>
+      <input type="text" id="regDisplayName" placeholder="Твоё имя (например, Мама)" autocomplete="off">
+      <input type="text" id="regUsername" placeholder="Юзернейм (латиницей, без пробелов)" autocomplete="off">
+      <input type="password" id="regPassword" placeholder="Пароль">
+      <button id="btnRegister">Создать</button>
+      <p class="auth-switch" onclick="toggleAuth()">Уже есть аккаунт? <b>Войти</b></p>
+    </div>
+    <p class="auth-error" id="authError"></p>
   </div>
 </div>
 
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС (СПИСОК ЧАТОВ) -->
 <div class="app" id="app" style="display:none">
-  <div class="header">
-    <div class="avatar">🐙</div>
-    <div class="header-info">
-      <h1>octopus message</h1>
-      <div class="status"><span class="dot"></span> <span id="statusText">в сети</span></div>
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="themeBtn" title="Тема">🎨</button>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Чаты</h2>
       <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
     </div>
-  </div>
-
-  <div class="theme-panel" id="themePanel">
-    <h3>Темы</h3>
-    <div class="theme-option" data-theme="theme-dark"><span class="theme-swatch" style="background:#17212b"></span> Тёмная</div>
-    <div class="theme-option" data-theme="theme-light"><span class="theme-swatch" style="background:#e7ebf0"></span> Светлая</div>
-    <div class="theme-option" data-theme="theme-pink"><span class="theme-swatch" style="background:#ff6bb5"></span> Розовая</div>
-    <div class="theme-option" data-theme="theme-forest"><span class="theme-swatch" style="background:#4ddb7a"></span> Лесная</div>
-    <div class="theme-option" data-theme="theme-sunset"><span class="theme-swatch" style="background:#ff8b3d"></span> Закат</div>
-  </div>
-
-  <div class="chat" id="chat"></div>
-
-  <div class="composer">
-    <div class="input-wrap">
-      <textarea id="input" rows="1" placeholder="Сообщение..."></textarea>
+    <div class="search-bar">
+      <input type="text" id="searchUser" placeholder="Найти пользователя...">
+      <button id="btnSearch">🔍</button>
     </div>
+    <div class="chat-list" id="chatList">
+      <!-- Сюда будут добавляться чаты -->
+    </div>
+  </div>
+</div>
+
+<!-- ЭКРАН ЧАТА -->
+<div class="chat-screen" id="chatScreen" style="display:none">
+  <div class="chat-header">
+    <button class="icon-btn" id="backBtn">←</button>
+    <div class="chat-header-info">
+      <h2 id="chatName">Имя</h2>
+      <span id="chatUsername">@username</span>
+    </div>
+    <button class="icon-btn" id="themeBtn">🎨</button>
+  </div>
+  
+  <div class="chat-messages" id="chatMessages"></div>
+  
+  <div class="chat-input-area">
+    <button class="icon-btn" id="attachBtn">📎</button>
+    <input type="file" id="fileInput" style="display:none;" accept="image/*">
+    <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
     <button class="send-btn" id="sendBtn">➤</button>
   </div>
+</div>
+
+<!-- ПАНЕЛЬ ТЕМ -->
+<div class="theme-panel" id="themePanel">
+  <h3>Темы</h3>
+  <div class="theme-option" data-theme="theme-dark">Тёмная</div>
+  <div class="theme-option" data-theme="theme-light">Светлая</div>
+  <div class="theme-option" data-theme="theme-pink">Розовая</div>
 </div>
 
 <script src="/static/script.js"></script>
