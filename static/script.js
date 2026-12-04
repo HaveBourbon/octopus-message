@@ -63,9 +63,10 @@ if (savedUser) {
     authScreen.style.display = 'flex';
 }
 
+// --- ИСПРАВЛЕННЫЙ ВЫХОД (ПОЛНАЯ ОЧИСТКА) ---
 document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.removeItem('octo_user');
-    location.reload();
+    localStorage.clear();
+    window.location.reload();
 });
 
 // --- СПИСОК ЧАТОВ И ПОИСК ---
@@ -74,7 +75,7 @@ function loadChats() {
         const chatList = document.getElementById('chatList');
         chatList.innerHTML = '';
         
-        // 1. Добавляем Избранное
+        // 1. Избранное
         const savedDiv = document.createElement('div');
         savedDiv.className = 'chat-item saved-chat';
         savedDiv.innerHTML = `
@@ -87,12 +88,12 @@ function loadChats() {
         savedDiv.onclick = () => openChat({ username: currentUser.username, display_name: 'Избранное', is_saved: true });
         chatList.appendChild(savedDiv);
         
-        // 2. Контейнер для пользователей (чтобы поиск работал только по ним)
+        // 2. Контейнер для пользователей
         const usersContainer = document.createElement('div');
         usersContainer.id = 'usersContainer';
         
         users.forEach(u => {
-            if (u.username === currentUser.username) return; // Себя не показываем
+            if (u.username === currentUser.username) return;
             const div = document.createElement('div');
             div.className = 'chat-item';
             div.setAttribute('data-username', u.username.toLowerCase());
@@ -110,10 +111,13 @@ function loadChats() {
             usersContainer.appendChild(div);
         });
         chatList.appendChild(usersContainer);
+        
+        // Сбрасываем поле поиска при загрузке
+        document.getElementById('searchUser').value = '';
     });
 }
 
-// Логика поиска (фильтрация списка)
+// Логика поиска (фильтрация)
 document.getElementById('searchUser').addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase().trim();
     const users = document.querySelectorAll('#usersContainer .chat-item');
@@ -150,7 +154,6 @@ document.getElementById('backBtn').addEventListener('click', () => {
     document.getElementById('app').style.display = 'flex';
     if (pollTimer) clearInterval(pollTimer);
     loadChats();
-    document.getElementById('searchUser').value = ''; // Сброс поиска при выходе
 });
 
 // --- СООБЩЕНИЯ ---
@@ -185,6 +188,7 @@ function loadMessages() {
         });
 }
 
+// --- ОТПРАВКА ---
 document.getElementById('sendBtn').addEventListener('click', () => {
     const text = document.getElementById('messageInput').value.trim();
     if (!text) return;
