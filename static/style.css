@@ -4,11 +4,11 @@
   --accent: #2aabee; --text: #ffffff; --text-dim: #8a97a5;
   --my-bubble: #2b5278; --their-bubble: #182533; --border: #24323f;
 }
-/* === ТЕМА 2: САКУРА === */
+/* === ТЕМА 2: ТЕМНАЯ САКУРА === */
 body.theme-sakura {
-  --bg: #fff0f5; --panel: #ffe4e1; --panel-2: #fde4e9;
-  --accent: #ff8da1; --text: #4a3b3f; --text-dim: #9c8a8f;
-  --my-bubble: #ffb6c1; --their-bubble: #ffffff; --border: #f0d0d8;
+  --bg: #1a0b12; --panel: #2d121f; --panel-2: #3b182a;
+  --accent: #ff4d94; --text: #ffe6f0; --text-dim: #b3809a;
+  --my-bubble: #5c1f3a; --their-bubble: #2b101c; --border: #401b2b;
 }
 /* === ТЕМА 3: МАЛАХИТ === */
 body.theme-malachite {
@@ -34,15 +34,15 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 
 /* Основной интерфейс (Сайдбар) */
 .app { width: 100%; max-width: 800px; height: 100vh; background: var(--panel); display: flex; flex-direction: column; border-right: 1px solid var(--border); transition: background 0.3s; }
-.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); }
+.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid var(--border); }
 .header-buttons { display: flex; gap: 5px; }
+.my-profile img { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; object-fit: cover; border: 2px solid var(--accent); }
 .search-bar { padding: 10px; display: flex; gap: 10px; border-bottom: 1px solid var(--border); }
 .search-bar input { flex: 1; padding: 10px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); outline: none; }
-.search-bar button { background: transparent; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; }
 .chat-list { flex: 1; overflow-y: auto; }
 .chat-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.2s; }
 .chat-item:hover { background: var(--panel-2); }
-.chat-avatar { width: 45px; height: 45px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 15px; color: #fff; }
+.chat-avatar img { width: 45px; height: 45px; border-radius: 50%; margin-right: 15px; object-fit: cover; }
 .chat-info h3 { font-size: 16px; margin-bottom: 3px; }
 .chat-info p { font-size: 13px; color: var(--text-dim); }
 
@@ -51,7 +51,6 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .chat-header-info { flex: 1; margin-left: 15px; }
 .chat-header-info h2 { font-size: 16px; }
-.chat-header-info span { font-size: 12px; color: var(--text-dim); }
 .icon-btn { background: transparent; border: none; color: var(--text-dim); font-size: 20px; cursor: pointer; padding: 5px; }
 
 .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
@@ -60,22 +59,36 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .message.them { align-self: flex-start; background: var(--their-bubble); border-bottom-left-radius: 2px; }
 .message img { max-width: 100%; border-radius: 8px; margin-top: 5px; }
 .msg-time { font-size: 11px; color: var(--text-dim); text-align: right; margin-top: 4px; display: block; }
+.msg-sender { font-size: 12px; font-weight: bold; margin-bottom: 4px; display: block; text-shadow: 0 0 5px currentColor; }
 
 .chat-input-area { display: flex; align-items: flex-end; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); gap: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .chat-input-area textarea { flex: 1; padding: 12px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); resize: none; outline: none; font-size: 15px; max-height: 100px; }
 .send-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
 
-/* === ПАНЕЛЬ ТЕМ === */
+/* Модальные окна */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: var(--panel); padding: 25px; border-radius: 15px; max-width: 350px; width: 100%; position: relative; border: 1px solid var(--border); }
+.close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: var(--text-dim); }
+.modal-content h2 { margin-bottom: 20px; text-align: center; }
+.modal-content input { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); }
+.profile-avatar-container { text-align: center; margin-bottom: 15px; }
+.profile-avatar-container img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 3px solid var(--accent); }
+.small-btn { padding: 5px 10px; font-size: 12px; border-radius: 5px; border: none; background: var(--accent); color: #fff; cursor: pointer; }
+.main-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--accent); color: #fff; font-weight: bold; cursor: pointer; margin-top: 15px; }
+.color-picker { display: flex; gap: 10px; margin-top: 5px; justify-content: center; }
+.color-opt { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+.color-opt.selected { border-color: #fff; box-shadow: 0 0 10px #fff; }
+
+/* Панели */
 .theme-panel { position: absolute; top: 60px; right: 15px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: none; z-index: 999; box-shadow: 0 5px 15px rgba(0,0,0,0.4); flex-direction: column; gap: 5px; }
 .theme-panel.open { display: flex; }
-.theme-option { padding: 10px 15px; cursor: pointer; border-radius: 5px; font-size: 14px; font-weight: bold; border: 1px solid var(--border); text-align: center; transition: transform 0.1s; }
-.theme-option:hover { transform: scale(1.05); }
+.theme-option { padding: 10px 15px; cursor: pointer; border-radius: 5px; font-size: 14px; font-weight: bold; border: 1px solid var(--border); text-align: center; }
 .theme-classic-btn { background: #17212b; color: #fff; }
-.theme-sakura-btn { background: #ffe4e1; color: #4a3b3f; }
+.theme-sakura-btn { background: #2d121f; color: #ffe6f0; }
 .theme-malachite-btn { background: #102a1e; color: #e0f2e9; }
 
-/* === ПАНЕЛЬ СТИКЕРОВ === */
+/* Стикеры */
 .stickers-panel { display: none; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .stickers-panel.open { display: grid; }
-.sticker { width: 60px; height: 60px; object-fit: contain; cursor: pointer; border-radius: 10px; transition: transform 0.1s; background: var(--panel-2); padding: 5px; }
+.sticker { width: 60px; height: 60px; object-fit: contain; cursor: pointer; border-radius: 10px; background: var(--panel-2); padding: 5px; }
 .sticker:hover { transform: scale(1.1); }
