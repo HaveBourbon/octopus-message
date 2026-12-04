@@ -1,21 +1,32 @@
+/* === ТЕМА 1: КЛАССИКА (ТГ) === */
 :root, body.theme-classic {
   --bg: #0e1621; --panel: #17212b; --panel-2: #1c2733;
   --accent: #2aabee; --text: #ffffff; --text-dim: #8a97a5;
   --my-bubble: #2b5278; --their-bubble: #182533; --border: #24323f;
 }
+/* === ТЕМА 2: ТЕМНАЯ САКУРА === */
 body.theme-sakura {
   --bg: #1a0b12; --panel: #2d121f; --panel-2: #3b182a;
   --accent: #ff4d94; --text: #ffe6f0; --text-dim: #b3809a;
   --my-bubble: #5c1f3a; --their-bubble: #2b101c; --border: #401b2b;
 }
+/* === ТЕМА 3: МАЛАХИТ === */
 body.theme-malachite {
   --bg: #0b1a13; --panel: #102a1e; --panel-2: #163825;
   --accent: #00fa9a; --text: #e0f2e9; --text-dim: #6b8e7c;
   --my-bubble: #1e5c3a; --their-bubble: #142e20; --border: #1f4630;
 }
+/* === ТЕМА 4: ОБСИДИАН (Черно-белая) === */
+body.theme-obsidian {
+  --bg: #000000; --panel: #0a0a0a; --panel-2: #141414;
+  --accent: #ffffff; --text: #ffffff; --text-dim: #888888;
+  --my-bubble: #333333; --their-bubble: #1a1a1a; --border: #222222;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
 body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; justify-content: center; transition: background 0.3s, color 0.3s; }
 
+/* Экран авторизации */
 .auth-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); z-index: 100; padding: 20px; }
 .auth-card { background: var(--panel); padding: 30px; border-radius: 20px; text-align: center; max-width: 350px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,.2); border: 1px solid var(--border); }
 .auth-avatar { font-size: 60px; margin-bottom: 10px; }
@@ -27,6 +38,7 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .auth-switch b { color: var(--accent); }
 .auth-error { color: #ff6b6b; font-size: 13px; margin-top: 10px; }
 
+/* Основной интерфейс */
 .app { width: 100%; max-width: 800px; height: 100vh; background: var(--panel); display: flex; flex-direction: column; border-right: 1px solid var(--border); transition: background 0.3s; }
 .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid var(--border); }
 .header-buttons { display: flex; gap: 5px; }
@@ -40,6 +52,7 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .chat-info h3 { font-size: 16px; margin-bottom: 3px; }
 .chat-info p { font-size: 13px; color: var(--text-dim); }
 
+/* Экран чата */
 .chat-screen { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; z-index: 10; transition: background 0.3s; }
 .chat-header { display: flex; align-items: center; padding: 10px 15px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .chat-header-info { flex: 1; margin-left: 15px; }
@@ -55,6 +68,7 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .chat-input-area textarea { flex: 1; padding: 12px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); resize: none; outline: none; font-size: 15px; max-height: 100px; }
 .send-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0; }
 
+/* Модальные окна */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
 .modal-content { background: var(--panel); padding: 25px; border-radius: 15px; max-width: 350px; width: 100%; position: relative; border: 1px solid var(--border); }
 .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: var(--text-dim); }
@@ -68,14 +82,21 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .color-opt { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
 .color-opt.selected { border-color: #fff; box-shadow: 0 0 10px #fff; }
 
+/* Панель тем */
 .theme-panel { position: absolute; top: 60px; right: 15px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: none; z-index: 999; box-shadow: 0 5px 15px rgba(0,0,0,0.4); flex-direction: column; gap: 5px; }
 .theme-panel.open { display: flex; }
 .theme-option { padding: 10px 15px; cursor: pointer; border-radius: 5px; font-size: 14px; font-weight: bold; border: 1px solid var(--border); text-align: center; }
 .theme-classic-btn { background: #17212b; color: #fff; }
 .theme-sakura-btn { background: #2d121f; color: #ffe6f0; }
 .theme-malachite-btn { background: #102a1e; color: #e0f2e9; }
+.theme-obsidian-btn { background: #000000; color: #ffffff; border: 1px solid #ffffff; }
 
+/* Стикеры */
 .stickers-panel { display: none; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .stickers-panel.open { display: grid; }
 .sticker { width: 60px; height: 60px; object-fit: contain; cursor: pointer; border-radius: 10px; background: var(--panel-2); padding: 5px; }
 .sticker:hover { transform: scale(1.1); }
+
+/* Избранное */
+.saved-chat { background: var(--panel-2); border-left: 3px solid #ffd700; }
+.saved-chat h3 { color: #ffd700; }
