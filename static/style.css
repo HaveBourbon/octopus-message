@@ -59,7 +59,6 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .message.them { align-self: flex-start; background: var(--their-bubble); border-bottom-left-radius: 2px; }
 .message img { max-width: 100%; border-radius: 8px; margin-top: 5px; }
 .msg-time { font-size: 11px; color: var(--text-dim); text-align: right; margin-top: 4px; display: block; }
-.msg-sender { font-size: 12px; font-weight: bold; margin-bottom: 4px; display: block; text-shadow: 0 0 5px currentColor; }
 
 .chat-input-area { display: flex; align-items: flex-end; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); gap: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .chat-input-area textarea { flex: 1; padding: 12px; border-radius: 20px; border: none; background: var(--panel-2); color: var(--text); resize: none; outline: none; font-size: 15px; max-height: 100px; }
@@ -92,3 +91,7 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .stickers-panel.open { display: grid; }
 .sticker { width: 60px; height: 60px; object-fit: contain; cursor: pointer; border-radius: 10px; background: var(--panel-2); padding: 5px; }
 .sticker:hover { transform: scale(1.1); }
+
+/* Избранное */
+.saved-chat { background: var(--panel-2); border-left: 3px solid #ffd700; }
+.saved-chat h3 { color: #ffd700; }
