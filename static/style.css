@@ -1,40 +1,20 @@
 /* === БАЗОВЫЕ НАСТРОЙКИ (Классика / ТГ) === */
 :root, body.theme-classic {
-  --bg: #0e1621; 
-  --panel: #17212b; 
-  --panel-2: #1c2733;
-  --accent: #2aabee; 
-  --text: #ffffff; 
-  --text-dim: #8a97a5;
-  --my-bubble: #2b5278; 
-  --their-bubble: #182533; 
-  --border: #24323f;
+  --bg: #0e1621; --panel: #17212b; --panel-2: #1c2733;
+  --accent: #2aabee; --text: #ffffff; --text-dim: #8a97a5;
+  --my-bubble: #2b5278; --their-bubble: #182533; --border: #24323f;
 }
-
-/* === ТЕМА 2: САКУРА (Розовая) === */
+/* === ТЕМА 2: САКУРА === */
 body.theme-sakura {
-  --bg: #fff0f5; 
-  --panel: #ffe4e1; 
-  --panel-2: #fde4e9;
-  --accent: #ff8da1; 
-  --text: #4a3b3f; 
-  --text-dim: #9c8a8f;
-  --my-bubble: #ffb6c1; 
-  --their-bubble: #ffffff; 
-  --border: #f0d0d8;
+  --bg: #fff0f5; --panel: #ffe4e1; --panel-2: #fde4e9;
+  --accent: #ff8da1; --text: #4a3b3f; --text-dim: #9c8a8f;
+  --my-bubble: #ffb6c1; --their-bubble: #ffffff; --border: #f0d0d8;
 }
-
-/* === ТЕМА 3: МАЛАХИТ (Изумрудная) === */
+/* === ТЕМА 3: МАЛАХИТ === */
 body.theme-malachite {
-  --bg: #0b1a13; 
-  --panel: #102a1e; 
-  --panel-2: #163825;
-  --accent: #00fa9a; 
-  --text: #e0f2e9; 
-  --text-dim: #6b8e7c;
-  --my-bubble: #1e5c3a; 
-  --their-bubble: #142e20; 
-  --border: #1f4630;
+  --bg: #0b1a13; --panel: #102a1e; --panel-2: #163825;
+  --accent: #00fa9a; --text: #e0f2e9; --text-dim: #6b8e7c;
+  --my-bubble: #1e5c3a; --their-bubble: #142e20; --border: #1f4630;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
@@ -93,3 +73,9 @@ body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidde
 .theme-classic-btn { background: #17212b; color: #fff; }
 .theme-sakura-btn { background: #ffe4e1; color: #4a3b3f; }
 .theme-malachite-btn { background: #102a1e; color: #e0f2e9; }
+
+/* === ПАНЕЛЬ СТИКЕРОВ === */
+.stickers-panel { display: none; padding: 10px; background: var(--panel); border-top: 1px solid var(--border); grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stickers-panel.open { display: grid; }
+.sticker { width: 60px; height: 60px; object-fit: contain; cursor: pointer; border-radius: 10px; transition: transform 0.1s; background: var(--panel-2); padding: 5px; }
+.sticker:hover { transform: scale(1.1); }
