@@ -3,31 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#17212b">
 <title>octopus message 🐙</title>
 <link rel="manifest" href="/static/manifest.json">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="theme-classic">
 
-<!-- ЭКРАН АВТОРИЗАЦИИ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-card">
     <div class="auth-avatar">🐙</div>
     <h1>octopus message</h1>
-    
     <div id="loginForm">
-      <p class="auth-hint">Вход в аккаунт</p>
       <input type="text" id="loginUsername" placeholder="Юзернейм (например, kosmo)" autocomplete="off">
       <input type="password" id="loginPassword" placeholder="Пароль">
       <button id="btnLogin">Войти</button>
       <p class="auth-switch" onclick="toggleAuth()">Нет аккаунта? <b>Зарегистрироваться</b></p>
     </div>
-
     <div id="registerForm" style="display:none;">
-      <p class="auth-hint">Создать аккаунт</p>
-      <input type="text" id="regDisplayName" placeholder="Твоё имя (например, Космо Осьминог)" autocomplete="off">
-      <input type="text" id="regUsername" placeholder="Юзернейм (латиницей, без пробелов)" autocomplete="off">
+      <input type="text" id="regDisplayName" placeholder="Имя (например, Космо)" autocomplete="off">
+      <input type="text" id="regUsername" placeholder="Юзернейм (латиницей)" autocomplete="off">
       <input type="password" id="regPassword" placeholder="Пароль">
       <button id="btnRegister">Создать</button>
       <p class="auth-switch" onclick="toggleAuth()">Уже есть аккаунт? <b>Войти</b></p>
@@ -36,7 +30,6 @@
   </div>
 </div>
 
-<!-- ОКНО ПРОФИЛЯ -->
 <div class="modal" id="profileModal" style="display:none;">
   <div class="modal-content">
     <span class="close-modal" onclick="closeModal('profileModal')">&times;</span>
@@ -48,21 +41,17 @@
     </div>
     <p style="text-align:center; font-weight:bold; margin-bottom:10px;" id="profileUsername"></p>
     <input type="password" id="newPassword" placeholder="Новый пароль (если нужно)">
-    
     <label style="display:block; margin-top:10px; font-size:14px;">Цвет ника:</label>
     <div class="color-picker">
         <div class="color-opt" data-color="#2aabee" style="background:#2aabee"></div>
         <div class="color-opt" data-color="#ff0055" style="background:#ff0055"></div>
         <div class="color-opt" data-color="#00fa9a" style="background:#00fa9a"></div>
         <div class="color-opt" data-color="#ffd700" style="background:#ffd700"></div>
-        <div class="color-opt" data-color="#ffffff" style="background:#ffffff"></div>
     </div>
-    
-    <button id="saveProfileBtn" class="main-btn">Сохранить изменения</button>
+    <button id="saveProfileBtn" class="main-btn">Сохранить</button>
   </div>
 </div>
 
-<!-- ОКНО АДМИНКИ -->
 <div class="modal" id="adminModal" style="display:none;">
   <div class="modal-content">
     <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
@@ -72,7 +61,6 @@
   </div>
 </div>
 
-<!-- ОСНОВНОЙ ИНТЕРФЕЙС (СПИСОК ЧАТОВ) -->
 <div class="app" id="app" style="display:none">
   <div class="sidebar">
     <div class="sidebar-header">
@@ -81,7 +69,6 @@
       </div>
       <h2>Чаты</h2>
       <div class="header-buttons">
-        <button class="icon-btn" id="savedBtn" title="Избранное">⭐</button>
         <button class="icon-btn" id="adminBtn" style="display:none;" title="Админка">👑</button>
         <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">🎨</button>
         <button class="icon-btn" id="logoutBtn" title="Выйти">🚪</button>
@@ -94,24 +81,20 @@
   </div>
 </div>
 
-<!-- ЭКРАН ЧАТА -->
 <div class="chat-screen" id="chatScreen" style="display:none">
   <div class="chat-header">
     <button class="icon-btn" id="backBtn">←</button>
     <div class="chat-header-info">
       <h2 id="chatName">Имя</h2>
-      <span id="chatStatus" style="font-size:12px; color:var(--text-dim);">Был(а) недавно</span>
+      <span id="chatUsername">@username</span>
     </div>
   </div>
-  
   <div class="chat-messages" id="chatMessages"></div>
-  
   <div class="stickers-panel" id="stickersPanel">
       <img src="https://i.imgur.com/3Q4w5vO.png" class="sticker" alt="dog1">
       <img src="https://i.imgur.com/5Q4w5vO.png" class="sticker" alt="dog2">
       <img src="https://i.imgur.com/8Q4w5vO.png" class="sticker" alt="dog3">
   </div>
-
   <div class="chat-input-area">
     <button class="icon-btn" id="stickerBtn" title="Стикеры">🐶</button>
     <button class="icon-btn" id="attachBtn">📎</button>
